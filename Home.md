@@ -129,3 +129,199 @@ This will perform the method after all tests have finished. This can be used to 
 
 * @Ignore   
 The @Ignore annotation is used to ignore the test and that test will not be executed.
+
+## Challenge of unit testing
+
+A  Unit test should test a class in isolation. The achievement of this goal is completed because many Java classes depends on other classes. For solving this problem we use test doubles.
+
+## Short introduction to Mockito framework
+
+Mockito is a popular mock framework which can be used with JUnit. Mockito allows you to create and configure mock objects.
+
+# Adding mockito as dependency to the project
+
+If you use gradle as your build system, add the following dependency to your build.gradle file.
+
+    dependencies {
+    ...
+    testCompile 'org.mockito:mockito-core:1.10.19'
+    }
+
+# Using the Mockito API
+# Creating and configuring mock objects
+
+Mockito allows use static mock() method for creating mock objects.
+
+    MyClass test = Mockito.mock(MyClass.class);
+or
+
+    @RunWith(MockitoJUnitRunner.class)
+    public class MockitoTest  {
+     @Mock MyClass test;
+     ...
+    }
+
+# 
+
+The #when(…).thenReturn(…) call allows to set up specific condition and return values for this term. You can also use methods like anyInt(), anyFloat(), anyList(), etc  to define an independency of input value and the method must return the certain value.
+# Examples
+
+    @Test
+    public void testGetMockedCoffeeId()  {
+     //  create mock
+    Coffee coffee = Mockito.mock(Coffee .class);
+  
+     // define return value for method getCoffeeId()
+     when(test.getCoffeeId()).thenReturn(43);
+  
+     // use mock in test
+     assertEquals(test.getCoffeeId(), 43);
+    }
+
+// Demonstrates the return of multiple values
+
+     @Test
+     public void testMultipleValues() {
+     List<String> list = new ArrayList<>();
+     list.add("first");
+     list.add("second");
+     Iterator<Integer> iterator = Mockito.mock(Iterator.class);
+     when(iterator.next()).thenReturn(0).thenReturn(1);
+     assertEquals(list.get(0), list.get(iterator.next()));
+     assertEquals(list.get(1), list.get(iterator.next()));
+     }
+
+// this test demonstrates how to return values based on the input
+
+     @Test
+     public void testReturnValueDependentOnMethodParameter()  {
+     final String MOCKITO = "mockito";
+     final String ESPRESSO = "espresso";
+     final int MOCKITO_INT = 1;
+     final int ESPRESSO_INT = 2;
+     Comparable comparable = mock(Comparable.class);
+     when(comparable.compareTo(MOCKITO)).thenReturn(MOCKITO_INT);
+     when(comparable.compareTo(ESPRESSO)).thenReturn(ESPRESSO_INT);
+     assertEquals(MOCKITO_INT, comparable.compareTo(MOCKITO));
+     assertEquals(ESPRESSO_INT, comparable.compareTo(ESPRESSO));
+     }
+
+// this test demonstrates how to return values independent of the input value
+   
+  @Test
+     public void testReturnValueInDependentOnMethodParameter()  {
+     Comparable comparable = mock(Comparable.class);
+     when(comparable.compareTo(anyInt())).thenReturn(-1);
+     
+     //assert
+     assertEquals(-1 ,c.compareTo(9));
+     }
+
+// return a value based on the type of the provide parameter
+
+     @Test
+     public void testReturnValueInDependentOnMethodParameter()  {
+     Comparable c= mock(Comparable.class);
+     when(c.compareTo(isA(String.class))).thenReturn(0);
+     
+     //assert
+     Todo todo = new Todo(5);
+     assertEquals(todo ,c.compareTo(new String(“test”)));
+     }
+
+#
+
+The #doReturn(…).when(…).methodCall works similar but is useful for void methods.
+
+# Example
+
+     @Test
+     public void spyLinkedListTest() {
+     // Lets mock a LinkedList
+     List list = new LinkedList();
+     list.add("first");
+     list.add("second");
+     List spy = Mockito.spy(list);
+     //You have to use doReturn() for stubbing
+     doReturn("foo").when(spy).get(0);
+     when(spy.get(0)).thenReturn("foo");
+     assertEquals("foo", spy.get(0));
+     }
+
+# Verify the calls on the mock objects
+You can also use verify() method  to ensure that the method was called.
+
+     @Test
+     public void verifyTest() {
+     // create and configure mock
+     Coffee coffee = mock(Coffee.class);
+     when(coffee.getId()).thenReturn(43);
+     // call method testing on the mock with parameter 12
+     coffee.setId(12);
+     coffee.getId();
+     coffee.getId();
+     // now check if method testing was called with the parameter 12
+     verify(coffee).setId(Matchers.eq(12));
+     // was the method called twice?
+     verify(coffee, times(2)).getId();
+     // other alternatives for verifiying the number of method calls for a method
+     verify(coffee, never()).setDescription("never called");
+     verify(coffee, atLeastOnce()).getId();
+     verify(coffee, atLeast(2)).getId();
+     verify(coffee, times(5)).setName("called five times");
+     verify(coffee, atMost(2)).getId();
+     }
+
+
+# Limitations
+
+1.Final classes
+2.Anonymous classes
+3.Primitive types
+
+# 
+
+# Robolectric
+
+#
+
+Unit testing has been particularly difficult in Android, although with Robolectric it is much easier.
+
+This library also allows you to mock the Android SDK by removing the stubs that throw RuntimeExceptions.
+
+Robolectric is a unit testing library that allows you to run  your test in a Java Virtual Machine (JVM). This library also allow you to do Test Driven Development (TDD).
+
+Robolectric replaced all Android classes by so-called shadow objects.
+
+If a method is implemented by Robolectric, it forwards these method calls to the shadow object which act similar to the objects of the Android SDK. If a method is not implemented by the shadow object, it simply returns a default value, e.g., null or 0.
+
+I want to show to you how to configure Robolectric with Android application. The easiest way is updating build.gradle file.
+
+    apply plugin: 'com.android.application'
+    android {
+    compileSdkVersion 23
+    buildToolsVersion "23.0.2"
+    defaultConfig {
+       minSdkVersion 14
+       targetSdkVersion 23
+       ...
+       useLibrary 'org.apache.http.legacy'
+       testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+       ...
+    }
+    buildTypes {
+       release {
+           minifyEnabled false
+           proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+       }
+    }
+    }
+    dependencies {
+    ...
+    testCompile 'org.robolectric:robolectric:3.0'
+    testCompile 'org.robolectric:shadows-support-v4:3.0'
+    }
+
+If you want to use Shadow objects you must add this ‘org.robolectric:shadows-support-v4:3.0’ dependency to your project and useLibrary ‘org.apache.http.legacy’. Probably you know that AndroidHttpClient was removed from the SDK in v23 of the build tools.
+
+After it we can create first Android test with Robolectric. You need to create a new class for it in tests package name (android test package we use for instrumental test, test package we use for local JVM tests). Also need to setup Runner for our class and config.
