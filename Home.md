@@ -11,6 +11,9 @@
 2-TDD (Test Driven Development) is a way of Development where we write the test code first, then we write the code that passes these tests ... this skill is a different skill than Unit testing.
 
 3-A Unit test is a "method" that tests the behavior of another method with certain input, so we can have multiple Unit tests for a single method, each Unit test is testing the result of the target method after giving it a certain input.
+# Assertions
+
+JUnit provides overloaded assertion methods for all primitive types and Objects and arrays (of primitives or Objects). The parameter order is expected value followed by actual value. Optionally the first parameter can be a String message that is output on failure. There is a slightly different assertion, assertThat that has parameters of the optional failure message, the actual value, and a Matcher object. Note that expected and actual are reversed compared to the other assert methods.
 
 # JUnit framework has set of basic assets:
 
@@ -22,6 +25,29 @@
 * void assertSame(expected, actual) – The assertSame() methods tests if two object references point to the same object;
 * void assertNotSame(unexpected, actual) – The assertNotSame() methods tests if two object references not point to the same object;
 * void assertArrayEquals(expectedArray, actualArray) – The assertArrayEquals() method will test whether two arrays are equal to each other.
+* void assertThat
+
+# Example
+
+    @Test
+    public void testAssertThatHasItems() {
+    assertThat(Arrays.asList("one", "two", "three"), hasItems("one", "three"));
+    }
+
+    @Test
+    public void testAssertThatEveryItemContainsString() {
+    assertThat(Arrays.asList(new String[] { "fun", "ban", "net" }), everyItem(containsString("n")));
+    }
+
+    @Test
+    public void testAssertThatHamcrestCoreMatchers() {
+    assertThat("good", allOf(equalTo("good"), startsWith("good")));
+    assertThat("good", not(allOf(equalTo("bad"), equalTo("good"))));
+    assertThat("good", anyOf(equalTo("bad"), equalTo("good")));
+    assertThat(7, not(CombinableMatcher.<Integer> either(equalTo(3)).or(equalTo(4))));
+    assertThat(new Object(), not(sameInstance(new Object())));
+    }
+
 
 ## Example
 If we want to test this method
